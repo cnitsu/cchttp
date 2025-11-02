@@ -1,17 +1,23 @@
 #ifndef SERVER_HPP_
 #define SERVER_HPP_
-#include <string>
+#include "network/network.hpp"
+
+namespace cchttp {
+
+namespace server {
 
 class Server {
 private:
-  short port_;
-  std::string listen_;
+  Socket *socket_;
 
 public:
-  Server(short port = 8080, std::string listen = "0.0.0.0");
+  Server(short port = 8080, std::string listen = "");
   virtual ~Server();
 
   bool Start();
 };
 
+} // namespace server
+
+} // namespace cchttp
 #endif // !SERVER_HPP_
