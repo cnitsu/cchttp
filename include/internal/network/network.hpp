@@ -3,24 +3,32 @@
 
 #include <netinet/in.h>
 #include <string>
+
 class Socket {
 protected:
   int fd_;
   short port_;
   std::string ip_;
-  std::string buffer_;
 
 public:
   explicit Socket(const int &fd, const struct sockaddr_in &addr);
-  explicit Socket(short port, std::string ip = "");
+  explicit Socket(short port, const std::string &ip = "");
   virtual ~Socket();
 
-  virtual bool Bind();
-  virtual bool Listen();
-  virtual bool Connect();
-  virtual Socket Accept();
-  virtual bool Recv();
-  virtual bool Send(const std::string &msg);
+  // disable copy
+  Socket(const Socket &) = delete;
+  Socket &operator=(const Socket &) = delete;
+  // default move
+  Socket(Socket &&) = default;
+  Socket &operator=(Socket &&) = default;
+
+public:
+  bool Bind();
+  bool Listen();
+  bool Connect();
+  Socket Accept();
+  bool Recv(const Socket &remote) const;
+  bool Send(const std::string &msg) const;
 
 protected:
   virtual void Close();
@@ -29,9 +37,7 @@ protected:
 // TcpSocket
 class TcpSocket : public Socket {
 public:
-  explicit TcpSocket(short port, std::string ip = "");
-
-protected:
+  explicit TcpSocket(short port, const std::string &ip = "");
 };
 
 #endif // !NETWORK_HPP_

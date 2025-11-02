@@ -1,4 +1,4 @@
-#include <network/network.hpp>
+#include "network/network.hpp"
 
 #include <arpa/inet.h>
 #include <cstdio>
@@ -11,7 +11,8 @@ Socket::Socket(const int &fd, const struct sockaddr_in &addr) : fd_(fd) {
   port_ = ntohs(addr.sin_port);
 }
 
-Socket::Socket(short port, std::string ip) : port_(port), ip_(ip), fd_(-1) {};
+Socket::Socket(short port, const std::string &ip)
+    : port_(port), ip_(ip), fd_(-1) {};
 
 Socket::~Socket() {
   if (fd_ != -1) {
@@ -74,9 +75,9 @@ Socket Socket::Accept() {
   return Socket(client, client_addr);
 }
 
-bool Socket::Recv() {
+bool Socket::Recv(const Socket &remote) const {
   char *buf;
-  int ret = recv(fd_, buf, buffer_.size(), 0);
+  int ret = recv(remote.fd_, buf, 1024, 0);
   if (ret == -1) {
     perror("[Socket] invaild recv!");
     return false;
@@ -85,7 +86,7 @@ bool Socket::Recv() {
   return true;
 }
 
-bool Socket::Send(const std::string &msg) {
+bool Socket::Send(const std::string &msg) const {
   int ret = send(fd_, msg.c_str(), msg.length(), 0);
   if (ret == -1) {
     perror("[Socket] invaild send!");
@@ -100,6 +101,6 @@ void Socket::Close() {
 }
 
 // TcpSocket
-TcpSocket::TcpSocket(short port, std::string ip) : Socket(port, ip) {
+TcpSocket::TcpSocket(short port, const std::string &ip) : Socket(port, ip) {
   fd_ = socket(AF_INET, SOCK_STREAM, 0);
 }
