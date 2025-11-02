@@ -1,0 +1,105 @@
+#include <network/network.hpp>
+
+#include <arpa/inet.h>
+#include <cstdio>
+#include <string>
+#include <sys/socket.h>
+#include <unistd.h>
+
+Socket::Socket(const int &fd, const struct sockaddr_in &addr) : fd_(fd) {
+  ip_ = ntohs(addr.sin_addr.s_addr);
+  port_ = ntohs(addr.sin_port);
+}
+
+Socket::Socket(short port, std::string ip) : port_(port), ip_(ip), fd_(-1) {};
+
+Socket::~Socket() {
+  if (fd_ != -1) {
+    Close();
+  }
+}
+
+bool Socket::Bind() {
+  if (fd_ < 0) {
+    perror("[Socket] invaild fd!"); // TODO 使用统一日志
+    return false;
+  }
+  struct sockaddr_in addr;
+  addr.sin_family = AF_INET;
+  if (ip_.empty()) {
+    addr.sin_addr.s_addr = INADDR_ANY;
+  } else {
+    addr.sin_addr.s_addr = inet_addr(ip_.c_str());
+  }
+  addr.sin_port = htons(port_);
+  int ret = bind(fd_, (struct sockaddr *)&addr, sizeof(addr));
+  if (ret < 0) {
+    perror("[Socket] invaild bind!");
+    return false;
+  }
+  return true;
+}
+
+bool Socket::Listen() {
+  if (fd_ < 0) {
+    perror("[Socket] invaild fd!");
+    return false;
+  }
+  int ret = listen(fd_, 1024);
+  if (ret < 0) {
+    perror("[Socket] invaild listen!");
+    return false;
+  }
+  return true;
+}
+
+bool Socket::Connect() {
+  struct sockaddr_in server_addr;
+  socklen_t server_addr_len = sizeof(server_addr);
+  int ret = connect(fd_, (struct sockaddr *)&server_addr, server_addr_len);
+  if (ret == -1) {
+    perror("[Socket] invaild connnect!");
+  }
+  return true;
+}
+
+Socket Socket::Accept() {
+  struct sockaddr_in client_addr;
+  socklen_t client_addr_len = sizeof(client_addr);
+  int client = accept(fd_, (struct sockaddr *)&client_addr, &client_addr_len);
+  if (client == -1) {
+    perror("[Socket] invaild accept!");
+    return Socket(-1, client_addr);
+  }
+  return Socket(client, client_addr);
+}
+
+bool Socket::Recv() {
+  char *buf;
+  int ret = recv(fd_, buf, buffer_.size(), 0);
+  if (ret == -1) {
+    perror("[Socket] invaild recv!");
+    return false;
+  }
+  free(buf);
+  return true;
+}
+
+bool Socket::Send(const std::string &msg) {
+  int ret = send(fd_, msg.c_str(), msg.length(), 0);
+  if (ret == -1) {
+    perror("[Socket] invaild send!");
+    return false;
+  }
+  return true;
+}
+
+void Socket::Close() {
+  close(fd_);
+  fd_ = -1;
+}
+
+// TcpSocket
+TcpSocket::TcpSocket(short port, std::string ip) : Socket(port, ip) {
+  fd_ = socket(AF_INET, SOCK_STREAM, 0);
+}

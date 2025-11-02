@@ -1,7 +1,6 @@
 #ifndef SERVER_HPP_
 #define SERVER_HPP_
 #include <string>
-namespace cchttp {
 
 class Server {
 private:
@@ -14,7 +13,5 @@ public:
 
   bool Start();
 };
-
-} // namespace cchttp
 
 #endif // !SERVER_HPP_
