@@ -2,11 +2,13 @@
 #define CCHTTP_HPP_
 
 namespace cchttp {
-class ServerConfig;
-class Server;
-class Packet;
-class Data;
-class JsonFomatter;
+
+namespace server {
+
+void run();
+
+}
+
 } // namespace cchttp
 
 #endif // !CCHTTP_HPP_
