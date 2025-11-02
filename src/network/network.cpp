@@ -6,6 +6,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+using cchttp::network::Socket;
+using cchttp::network::TcpSocket;
+
 Socket::Socket(const int &fd, const struct sockaddr_in &addr) : fd_(fd) {
   ip_ = ntohs(addr.sin_addr.s_addr);
   port_ = ntohs(addr.sin_port);

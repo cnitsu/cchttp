@@ -3,6 +3,9 @@
 
 #include <netinet/in.h>
 #include <string>
+namespace cchttp {
+
+namespace network {
 
 class Socket {
 protected:
@@ -39,5 +42,9 @@ class TcpSocket : public Socket {
 public:
   explicit TcpSocket(short port, const std::string &ip = "");
 };
+
+} // namespace network
+
+} // namespace cchttp
 
 #endif // !NETWORK_HPP_
