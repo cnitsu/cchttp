@@ -10,6 +10,13 @@ if (NOT CMAKE_BUILD_TYPE)
 endif()
 
 include_directories(${PROJECT_SOURCE_DIR}/include/internal)
-file(GLOB SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+file(GLOB SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.cpp)
 
 add_library(cchttp STATIC ${SRC})
+
+# build example
+add_executable(example examples/main.cpp)
+target_link_libraries(
+  example
+  cchttp
+)
