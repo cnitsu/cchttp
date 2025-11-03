@@ -1,5 +1,6 @@
 #include "network/network.hpp"
 #include "logger/logger.hpp"
+#include "pool/memory.hpp"
 
 #include <arpa/inet.h>
 #include <string>
@@ -9,8 +10,10 @@
 using cchttp::log::Logger;
 using cchttp::network::Socket;
 using cchttp::network::TcpSocket;
+using cchttp::pool::FixedSizePool;
 
 Logger &logger = Logger::GetLogger();
+FixedSizePool socket_pool(sizeof(Socket), 1024);
 
 Socket::Socket(const int &fd, const struct sockaddr_in &addr) : fd_(fd) {
   ip_ = ntohs(addr.sin_addr.s_addr);
@@ -25,6 +28,16 @@ Socket::~Socket() {
     Close();
   }
 }
+
+void *Socket::operator new(size_t) {
+  logger.Debug("[Socket] Creating a new Socket...");
+  return socket_pool.Allocate();
+}
+
+void Socket::operator delete(void *p) noexcept {
+  logger.Debug("[Socket] Collecting a Socket...");
+  socket_pool.Dealoocate(p);
+};
 
 bool Socket::Bind() {
   if (fd_ < 0) {
@@ -70,25 +83,24 @@ bool Socket::Connect() {
   return true;
 }
 
-Socket Socket::Accept() {
+Socket *Socket::Accept() {
   struct sockaddr_in client_addr;
   socklen_t client_addr_len = sizeof(client_addr);
   int client = accept(fd_, (struct sockaddr *)&client_addr, &client_addr_len);
   if (client == -1) {
     logger.Error("[Socket] invaild accept!");
-    return Socket(-1, client_addr);
+    return new Socket(-1, client_addr);
   }
-  return Socket(client, client_addr);
+  return new Socket(client, client_addr);
 }
 
 bool Socket::Recv(const Socket &remote) const {
-  char *buf;
+  char buf[1024];
   int ret = recv(remote.fd_, buf, 1024, 0);
   if (ret == -1) {
     logger.Error("[Socket] invaild recv!");
     return false;
   }
-  free(buf);
   return true;
 }
 

@@ -57,6 +57,8 @@ void Server::Run() {
   ThreadPool *thread_pool = ThreadPool::GetInstance();
   while (is_runing_) {
     auto client = socket_->Accept();
-    client.Send("<h1>Hello ccHttp</h1>");
+    this->socket_->Recv(*client);
+    client->Send("<h1>Hello ccHttp</h1>");
+    delete client;
   }
 }

@@ -1,6 +1,7 @@
 #ifndef NETWORK_HPP_
 #define NETWORK_HPP_
 
+#include <cstddef>
 #include <netinet/in.h>
 #include <string>
 namespace cchttp {
@@ -18,6 +19,9 @@ public:
   explicit Socket(short port, const std::string &ip = "");
   virtual ~Socket();
 
+  void *operator new(size_t);
+  void operator delete(void *p) noexcept;
+
   // disable copy
   Socket(const Socket &) = delete;
   Socket &operator=(const Socket &) = delete;
@@ -29,7 +33,7 @@ public:
   bool Bind();
   bool Listen();
   bool Connect();
-  Socket Accept();
+  Socket *Accept();
   bool Recv(const Socket &remote) const;
   bool Send(const std::string &msg) const;
 
