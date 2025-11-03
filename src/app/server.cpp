@@ -1,10 +1,11 @@
 #include "app/server.hpp"
+#include "logger/logger.hpp"
 #include "network/network.hpp"
 #include "pool/thread.hpp"
 
-#include <cstdio>
 #include <mutex>
 
+using cchttp::log::Logger;
 using cchttp::network::TcpSocket;
 using cchttp::pool::ThreadPool;
 using cchttp::server::Server;
@@ -24,7 +25,7 @@ bool Server::Start() {
   }
 
   if (socket_ == nullptr) {
-    perror("[ccHttp] boot failure!");
+    Logger::GetLogger().Error("[ccHttp] server socket initial failure!");
   }
 
   bool ret = socket_->Bind() && socket_->Listen();
