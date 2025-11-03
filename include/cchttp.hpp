@@ -5,7 +5,7 @@ namespace cchttp {
 
 namespace server {
 
-void run();
+void run(short port = 8080);
 
 }
 

@@ -10,9 +10,9 @@ using cchttp::log::Logger;
 using cchttp::pool::ThreadPool;
 using cchttp::server::Server;
 
-void cchttp::server::run() {
+void cchttp::server::run(short port) {
   static Logger &logger = Logger::GetLogger();
-  static Server *server = new Server();
+  static Server *server = new Server(port);
 
   std::signal(SIGINT, [](int) {
     server->Stop();
@@ -23,7 +23,7 @@ void cchttp::server::run() {
   if (!ret) {
     throw;
   }
-  logger.Info("[ccHttp] Server listening on default port: 8080.");
+  logger.Info("[ccHttp] Server listening on port: {}.", port);
 
   server->WaitForShutdown();
 
@@ -31,6 +31,6 @@ void cchttp::server::run() {
   ThreadPool::Release();
   if (server) {
     delete server;
-    logger.Info("[ccHttp] Server is terminated.");
   }
+  logger.Info("[ccHttp] Server is terminated.");
 }
