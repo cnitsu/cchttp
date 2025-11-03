@@ -1,4 +1,4 @@
-#include "network/packet.hpp"
+#include "packet.hpp"
 
 #include <cstddef>
 #include <string>

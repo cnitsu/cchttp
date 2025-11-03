@@ -14,7 +14,7 @@ file(GLOB SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.cpp)
 add_library(cchttp STATIC ${SRC})
 target_include_directories(cchttp 
   PRIVATE ${PROJECT_SOURCE_DIR}/include/internal
-  PUBLIC ${PROJECT_SOURCE_DIR}/include/
+  PUBLIC ${PROJECT_SOURCE_DIR}/include/interface
 )
 
 # build example
@@ -23,4 +23,4 @@ target_link_libraries(
   example
   cchttp
 )
-target_include_directories(example PRIVATE ${PROJECT_SOURCE_DIR}/include/)
+target_include_directories(example PRIVATE ${PROJECT_SOURCE_DIR}/include/interface)

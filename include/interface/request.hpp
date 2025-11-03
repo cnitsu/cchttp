@@ -1,8 +1,7 @@
 #ifndef REQUEST_HPP_
 #define REQUEST_HPP_
 
-#include "network/packet.hpp"
-#include "route/router.hpp"
+#include "packet.hpp"
 
 #include <string>
 #include <unordered_map>
@@ -10,6 +9,12 @@ namespace cchttp {
 
 namespace network::packet {
 
+enum class RequestMethod {
+  kGet,
+  kPost,
+  kPut,
+  kDelete,
+};
 class HttpRequest : public Packet {
 public:
   HttpRequest(const std::string &buffer);
@@ -17,7 +22,7 @@ public:
 
 public:
   const std::string &Uri() const { return this->uri_; }
-  const cchttp::route::RequestMethod Method() const { return this->method_; }
+  const RequestMethod Method() const { return this->method_; }
   const std::string &Version() const { return this->version_; }
   const std::string &GetHeader(std::string name) const {
     auto it = headers_.find(name);
@@ -27,7 +32,7 @@ public:
 
 private:
   std::string uri_;
-  cchttp::route::RequestMethod method_;
+  RequestMethod method_;
   std::string version_;
   std::unordered_map<std::string, std::string> headers_;
   std::string body_;

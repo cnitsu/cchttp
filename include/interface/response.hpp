@@ -1,7 +1,7 @@
 #ifndef RESPONSE_HPP_
 #define RESPONSE_HPP_
 
-#include "network/packet.hpp"
+#include "packet.hpp"
 
 #include <string>
 #include <unordered_map>

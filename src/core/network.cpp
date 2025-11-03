@@ -1,8 +1,8 @@
-#include "network/network.hpp"
+#include "network.hpp"
 #include "logger/logger.hpp"
-#include "network/packet.hpp"
-#include "network/request.hpp"
+#include "packet.hpp"
 #include "pool/memory.hpp"
+#include "request.hpp"
 
 #include <arpa/inet.h>
 #include <cstdlib>

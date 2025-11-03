@@ -1,10 +1,8 @@
-#include "network/request.hpp"
-#include "route/router.hpp"
+#include "request.hpp"
 
 #include <sstream>
 
 using cchttp::network::packet::HttpRequest;
-using cchttp::route::RequestMethod;
 
 HttpRequest::HttpRequest(const std::string &buffer) {
   auto char_array = buffer.c_str();

@@ -1,6 +1,7 @@
 #ifndef SERVER_HPP_
 #define SERVER_HPP_
-#include "network/network.hpp"
+#include "network.hpp"
+
 #include <condition_variable>
 #include <mutex>
 #include <thread>

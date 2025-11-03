@@ -2,6 +2,7 @@
 #include "app/server.hpp"
 #include "logger/logger.hpp"
 #include "pool/thread.hpp"
+
 #include <chrono>
 #include <csignal>
 #include <thread>

@@ -1,8 +1,8 @@
 #ifndef NETWORK_HPP_
 #define NETWORK_HPP_
 
-#include "network/packet.hpp"
-#include "network/request.hpp"
+#include "packet.hpp"
+#include "request.hpp"
 #include <cstddef>
 #include <netinet/in.h>
 #include <string>

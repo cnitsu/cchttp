@@ -9,6 +9,8 @@ void run(short port = 8080);
 
 }
 
+namespace route {} // namespace route
+
 } // namespace cchttp
 
 #endif // !CCHTTP_HPP_
