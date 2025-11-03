@@ -1,15 +1,21 @@
 #include "network/network.hpp"
 #include "logger/logger.hpp"
+#include "network/packet.hpp"
+#include "network/request.hpp"
 #include "pool/memory.hpp"
 
 #include <arpa/inet.h>
+#include <cstdlib>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
 
 using cchttp::log::Logger;
+using cchttp::network::HttpServerSocket;
 using cchttp::network::Socket;
 using cchttp::network::TcpSocket;
+using cchttp::network::packet::HttpRequest;
+using cchttp::network::packet::Packet;
 using cchttp::pool::FixedSizePool;
 
 Logger &logger = Logger::GetLogger();
@@ -94,14 +100,14 @@ Socket *Socket::Accept() {
   return new Socket(client, client_addr);
 }
 
-bool Socket::Recv(const Socket &remote) const {
+const Packet *Socket::Recv(const Socket &remote) const {
   char buf[1024];
   int ret = recv(remote.fd_, buf, 1024, 0);
   if (ret == -1) {
     logger.Error("[Socket] invaild recv!");
-    return false;
+    return nullptr;
   }
-  return true;
+  return new Packet;
 }
 
 bool Socket::Send(const std::string &msg) const {
@@ -121,4 +127,24 @@ void Socket::Close() {
 // TcpSocket
 TcpSocket::TcpSocket(short port, const std::string &ip) : Socket(port, ip) {
   fd_ = socket(AF_INET, SOCK_STREAM, 0);
+}
+
+// HttpServerSocket
+HttpServerSocket::HttpServerSocket(short port, const std::string &ip)
+    : TcpSocket(port, ip) {}
+
+const HttpRequest *HttpServerSocket::Recv(const Socket &remote) const {
+  char *buf;
+  buf = (char *)std::malloc(1024);
+  int ret = recv(remote.fd_, buf, 1024, 0);
+  if (ret == -1) {
+    logger.Error("[Socket] invaild recv!");
+    return nullptr;
+  }
+  std::string buffer(buf, buf + ret);
+  return new HttpRequest(buf);
+}
+
+bool HttpServerSocket::Send(const std::string &msg) const {
+  return Socket::Send(msg);
 }

@@ -11,7 +11,7 @@ namespace server {
 
 class Server {
 private:
-  cchttp::network::Socket *socket_;
+  cchttp::network::HttpServerSocket *socket_;
   bool is_runing_;
   std::thread runner_;
   std::mutex mtx_;

@@ -1,17 +1,20 @@
 #include "app/server.hpp"
 #include "logger/logger.hpp"
 #include "network/network.hpp"
+#include "network/response.hpp"
 #include "pool/thread.hpp"
 
 #include <mutex>
+#include <unordered_map>
 
 using cchttp::log::Logger;
-using cchttp::network::TcpSocket;
+using cchttp::network::HttpServerSocket;
+using cchttp::network::packet::HttpRsponse;
 using cchttp::pool::ThreadPool;
 using cchttp::server::Server;
 
 Server::Server(short port, std::string listen) {
-  socket_ = new TcpSocket(port, listen);
+  socket_ = new HttpServerSocket(port, listen);
 }
 Server::~Server() {
   Stop();
@@ -58,8 +61,15 @@ void Server::Run() {
   ThreadPool *thread_pool = ThreadPool::GetInstance();
   while (is_runing_) {
     auto client = socket_->Accept();
-    this->socket_->Recv(*client);
-    client->Send("<h1>Hello ccHttp</h1>");
+    auto ret = this->socket_->Recv(*client);
+    if (ret != nullptr) {
+      Logger::GetLogger().Info("[ccHttp] new request - [{}] : {}",
+                               ret->Version(), ret->Uri());
+      delete ret;
+      std::unordered_map<std::string, std::string> headers;
+      HttpRsponse response(200, "OK", "<h1>Hello ccHttp</h1>", headers);
+      client->Send(response.ToString());
+    }
     delete client;
   }
 }

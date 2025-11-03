@@ -1,6 +1,8 @@
 #ifndef NETWORK_HPP_
 #define NETWORK_HPP_
 
+#include "network/packet.hpp"
+#include "network/request.hpp"
 #include <cstddef>
 #include <netinet/in.h>
 #include <string>
@@ -9,6 +11,8 @@ namespace cchttp {
 namespace network {
 
 class Socket {
+  friend class HttpServerSocket;
+
 protected:
   int fd_;
   short port_;
@@ -34,8 +38,8 @@ public:
   bool Listen();
   bool Connect();
   Socket *Accept();
-  bool Recv(const Socket &remote) const;
-  bool Send(const std::string &msg) const;
+  virtual const packet::Packet *Recv(const Socket &remote) const;
+  virtual bool Send(const std::string &msg) const;
 
 protected:
   virtual void Close();
@@ -45,6 +49,16 @@ protected:
 class TcpSocket : public Socket {
 public:
   explicit TcpSocket(short port, const std::string &ip = "");
+};
+
+// HttpServerSocket
+class HttpServerSocket : public TcpSocket {
+public:
+  explicit HttpServerSocket(short port, const std::string &ip);
+
+public:
+  const packet::HttpRequest *Recv(const Socket &remote) const override;
+  bool Send(const std::string &msg) const override;
 };
 
 } // namespace network
