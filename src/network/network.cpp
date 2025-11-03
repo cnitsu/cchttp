@@ -1,13 +1,16 @@
 #include "network/network.hpp"
+#include "logger/logger.hpp"
 
 #include <arpa/inet.h>
-#include <cstdio>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
 
+using cchttp::log::Logger;
 using cchttp::network::Socket;
 using cchttp::network::TcpSocket;
+
+Logger &logger = Logger::GetLogger();
 
 Socket::Socket(const int &fd, const struct sockaddr_in &addr) : fd_(fd) {
   ip_ = ntohs(addr.sin_addr.s_addr);
@@ -25,7 +28,7 @@ Socket::~Socket() {
 
 bool Socket::Bind() {
   if (fd_ < 0) {
-    perror("[Socket] invaild fd!"); // TODO 使用统一日志
+    logger.Error("[Socket] invaild fd!");
     return false;
   }
   struct sockaddr_in addr;
@@ -38,7 +41,7 @@ bool Socket::Bind() {
   addr.sin_port = htons(port_);
   int ret = bind(fd_, (struct sockaddr *)&addr, sizeof(addr));
   if (ret < 0) {
-    perror("[Socket] invaild bind!");
+    logger.Error("[Socket] invaild bind!");
     return false;
   }
   return true;
@@ -46,12 +49,12 @@ bool Socket::Bind() {
 
 bool Socket::Listen() {
   if (fd_ < 0) {
-    perror("[Socket] invaild fd!");
+    logger.Error("[Socket] invaild fd!");
     return false;
   }
   int ret = listen(fd_, 1024);
   if (ret < 0) {
-    perror("[Socket] invaild listen!");
+    logger.Error("[Socket] invaild listen!");
     return false;
   }
   return true;
@@ -62,7 +65,7 @@ bool Socket::Connect() {
   socklen_t server_addr_len = sizeof(server_addr);
   int ret = connect(fd_, (struct sockaddr *)&server_addr, server_addr_len);
   if (ret == -1) {
-    perror("[Socket] invaild connnect!");
+    logger.Error("[Socket] invaild connnect!");
   }
   return true;
 }
@@ -72,7 +75,7 @@ Socket Socket::Accept() {
   socklen_t client_addr_len = sizeof(client_addr);
   int client = accept(fd_, (struct sockaddr *)&client_addr, &client_addr_len);
   if (client == -1) {
-    perror("[Socket] invaild accept!");
+    logger.Error("[Socket] invaild accept!");
     return Socket(-1, client_addr);
   }
   return Socket(client, client_addr);
@@ -82,7 +85,7 @@ bool Socket::Recv(const Socket &remote) const {
   char *buf;
   int ret = recv(remote.fd_, buf, 1024, 0);
   if (ret == -1) {
-    perror("[Socket] invaild recv!");
+    logger.Error("[Socket] invaild recv!");
     return false;
   }
   free(buf);
@@ -92,7 +95,7 @@ bool Socket::Recv(const Socket &remote) const {
 bool Socket::Send(const std::string &msg) const {
   int ret = send(fd_, msg.c_str(), msg.length(), 0);
   if (ret == -1) {
-    perror("[Socket] invaild send!");
+    logger.Error("[Socket] invaild send!");
     return false;
   }
   return true;
