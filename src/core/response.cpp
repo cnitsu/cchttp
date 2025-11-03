@@ -4,9 +4,9 @@
 #include <string>
 #include <unordered_map>
 
-using cchttp::network::packet::HttpRsponse;
+using cchttp::network::packet::HttpResponse;
 
-HttpRsponse::HttpRsponse(const std::string &response) {
+HttpResponse::HttpResponse(const std::string &response) {
   auto char_array = response.c_str();
   std::size_t buffer_len = response.size();
   std::size_t idx = FindCRLF(char_array, buffer_len);
@@ -62,7 +62,7 @@ HttpRsponse::HttpRsponse(const std::string &response) {
   }
 }
 
-HttpRsponse::HttpRsponse(
+HttpResponse::HttpResponse(
     const int &status, const std::string &msg, const std::string &body,
     const std::unordered_map<std::string, std::string> &headers) {
 
@@ -93,7 +93,7 @@ HttpRsponse::HttpRsponse(
   }
 }
 
-const std::string HttpRsponse::ToString() const {
+const std::string HttpResponse::ToString() const {
   std::string msg;
 
   // Build status line

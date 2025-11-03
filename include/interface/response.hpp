@@ -10,15 +10,15 @@ namespace cchttp {
 
 namespace network::packet {
 
-class HttpRsponse : public Packet {
+class HttpResponse : public Packet {
 public:
   // for client construct a packet;
-  HttpRsponse(const std::string &response);
+  HttpResponse(const std::string &response);
   // for server construct a response;
-  HttpRsponse(const int &status, const std::string &msg,
-              const std::string &body,
-              const std::unordered_map<std::string, std::string> &headers);
-  ~HttpRsponse() = default;
+  HttpResponse(const int &status, const std::string &msg,
+               const std::string &body,
+               const std::unordered_map<std::string, std::string> &headers);
+  ~HttpResponse() = default;
 
   const std::string &GetHeader(std::string name) const {
     auto it = headers_.find(name);

@@ -1,7 +1,10 @@
 #include "cchttp.hpp"
+#include "app/client.hpp"
 #include "app/server.hpp"
 #include "logger/logger.hpp"
 #include "pool/thread.hpp"
+#include "request.hpp"
+#include "response.hpp"
 
 #include <chrono>
 #include <csignal>
@@ -34,4 +37,15 @@ void cchttp::server::run(short port) {
     delete server;
   }
   logger.Info("[ccHttp] Server is terminated.");
+}
+
+using cchttp::network::packet::HttpRequest;
+using cchttp::network::packet::HttpResponse;
+using cchttp::network::packet::RequestMethod;
+const HttpResponse cchttp::client::fetch(RequestMethod method,
+                                         const std::string &url) {
+  const HttpRequest req(method, url);
+  Client client = Client(url);
+  const HttpResponse &res = client.Fetch(req);
+  return res;
 }

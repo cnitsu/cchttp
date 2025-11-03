@@ -61,3 +61,81 @@ HttpRequest::HttpRequest(const std::string &buffer) {
     }
   }
 }
+HttpRequest::HttpRequest(const RequestMethod method, const std::string &url) {
+  this->method_ = method;
+
+  // Parse URL to extract URI if it's a full URL
+  std::string uri = url;
+  if (url.find("http://") == 0 || url.find("https://") == 0) {
+    // Find the start of the path
+    std::size_t scheme_end = url.find("://");
+    if (scheme_end != std::string::npos) {
+      std::size_t host_start = scheme_end + 3;
+      std::size_t path_start = url.find("/", host_start);
+
+      if (path_start != std::string::npos) {
+        uri = url.substr(path_start);
+        // Extract host for default header
+        std::string host = url.substr(host_start, path_start - host_start);
+        this->headers_["Host"] = host;
+      } else {
+        uri = "/";
+        // Extract host for default header
+        std::string host = url.substr(host_start);
+        this->headers_["Host"] = host;
+      }
+    }
+  }
+
+  this->uri_ = uri;
+  this->version_ = "HTTP/1.1";
+
+  // Set default headers if not already set
+  if (this->headers_.find("Host") == this->headers_.end()) {
+    this->headers_["Host"] = "localhost";
+  }
+  this->headers_["Connection"] = "close";
+  this->headers_["User-Agent"] = "cchttp/1.0";
+
+  // Set Content-Type for POST and PUT requests
+  if (method == RequestMethod::kPost || method == RequestMethod::kPut) {
+    this->headers_["Content-Type"] = "application/x-www-form-urlencoded";
+  }
+}
+
+const std::string HttpRequest::ToString() const {
+  std::string result;
+
+  // Add request line
+  switch (method_) {
+  case RequestMethod::kGet:
+    result += "GET ";
+    break;
+  case RequestMethod::kPost:
+    result += "POST ";
+    break;
+  case RequestMethod::kPut:
+    result += "PUT ";
+    break;
+  case RequestMethod::kDelete:
+    result += "DELETE ";
+    break;
+  }
+
+  result += uri_ + " " + version_ + "\r\n";
+
+  // Add headers
+  for (const auto &header : headers_) {
+    result += header.first + ": " + header.second + "\r\n";
+  }
+
+  // Add empty line
+  result += "\r\n";
+
+  // Add body if present
+  if (!body_.empty()) {
+    result += body_;
+  }
+
+  return result;
+}

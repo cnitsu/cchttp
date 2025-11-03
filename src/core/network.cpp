@@ -3,18 +3,22 @@
 #include "packet.hpp"
 #include "pool/memory.hpp"
 #include "request.hpp"
+#include "response.hpp"
 
 #include <arpa/inet.h>
 #include <cstdlib>
+#include <netinet/in.h>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
 
 using cchttp::log::Logger;
+using cchttp::network::HttpClientSocket;
 using cchttp::network::HttpServerSocket;
 using cchttp::network::Socket;
 using cchttp::network::TcpSocket;
 using cchttp::network::packet::HttpRequest;
+using cchttp::network::packet::HttpResponse;
 using cchttp::network::packet::Packet;
 using cchttp::pool::FixedSizePool;
 
@@ -81,8 +85,10 @@ bool Socket::Listen() {
 
 bool Socket::Connect() {
   struct sockaddr_in server_addr;
-  socklen_t server_addr_len = sizeof(server_addr);
-  int ret = connect(fd_, (struct sockaddr *)&server_addr, server_addr_len);
+  server_addr.sin_family = AF_INET;
+  server_addr.sin_addr.s_addr = inet_addr(ip_.c_str());
+  server_addr.sin_port = htons(port_);
+  int ret = connect(fd_, (struct sockaddr *)&server_addr, sizeof(server_addr));
   if (ret == -1) {
     logger.Error("[Socket] invaild connnect!");
   }
@@ -127,6 +133,8 @@ void Socket::Close() {
 // TcpSocket
 TcpSocket::TcpSocket(short port, const std::string &ip) : Socket(port, ip) {
   fd_ = socket(AF_INET, SOCK_STREAM, 0);
+  log::Logger::GetLogger().Debug("[Socket] initial Socket ip: {} port: {}", ip,
+                                 port);
 }
 
 // HttpServerSocket
@@ -147,4 +155,23 @@ const HttpRequest *HttpServerSocket::Recv(const Socket &remote) const {
 
 bool HttpServerSocket::Send(const std::string &msg) const {
   return Socket::Send(msg);
+}
+
+HttpClientSocket::HttpClientSocket(short port, const std::string &ip)
+    : TcpSocket(port, ip) {}
+
+const HttpResponse HttpClientSocket::Recv() const {
+
+  // Receive HTTP response
+  char *buf;
+  buf = (char *)std::malloc(1024);
+  int ret = recv(fd_, buf, 1024, 0);
+  if (ret == -1) {
+    log::Logger::GetLogger().Error("[cchttp::client] recv error!");
+    return HttpResponse("500 Internal Server Error");
+  }
+
+  std::string response_buffer(buf, buf + ret);
+  std::free(buf);
+  return HttpResponse(response_buffer);
 }

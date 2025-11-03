@@ -18,6 +18,7 @@ enum class RequestMethod {
 class HttpRequest : public Packet {
 public:
   HttpRequest(const std::string &buffer);
+  HttpRequest(const RequestMethod method, const std::string &url);
   ~HttpRequest() = default;
 
 public:
@@ -29,6 +30,7 @@ public:
     return it->second;
   }
   const std::string &Body() const { return this->body_; }
+  const std::string ToString() const;
 
 private:
   std::string uri_;

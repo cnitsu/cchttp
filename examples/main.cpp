@@ -10,7 +10,7 @@ int main(int argc, char *argv[]) {
       [](const cchttp::network::Socket &client,
          const cchttp::network::packet::HttpRequest &) {
         std::unordered_map<std::string, std::string> headers;
-        cchttp::network::packet::HttpRsponse response(
+        cchttp::network::packet::HttpResponse response(
             200, "OK", "<h1>Hello ccHttp</h1>", headers);
         client.Send(response.ToString());
       };

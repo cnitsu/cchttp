@@ -18,9 +18,16 @@ target_include_directories(cchttp
 )
 
 # build example
-add_executable(example examples/main.cpp)
+add_executable(server_example ${PROJECT_SOURCE_DIR}/examples/main.cpp)
 target_link_libraries(
-  example
+  server_example
   cchttp
 )
-target_include_directories(example PRIVATE ${PROJECT_SOURCE_DIR}/include/interface)
+target_include_directories(server_example PRIVATE ${PROJECT_SOURCE_DIR}/include/interface)
+
+add_executable(client_example ${PROJECT_SOURCE_DIR}/examples/client.cpp)
+target_link_libraries(
+  client_example
+  cchttp
+)
+target_include_directories(client_example PRIVATE ${PROJECT_SOURCE_DIR}/include/interface)

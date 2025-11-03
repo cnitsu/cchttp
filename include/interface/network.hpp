@@ -3,6 +3,7 @@
 
 #include "packet.hpp"
 #include "request.hpp"
+#include "response.hpp"
 #include <cstddef>
 #include <netinet/in.h>
 #include <string>
@@ -59,6 +60,15 @@ public:
 public:
   const packet::HttpRequest *Recv(const Socket &remote) const override;
   bool Send(const std::string &msg) const override;
+};
+
+// HttpClientSocket
+class HttpClientSocket : public TcpSocket {
+public:
+  explicit HttpClientSocket(short port, const std::string &ip);
+
+public:
+  const packet::HttpResponse Recv() const;
 };
 
 } // namespace network
