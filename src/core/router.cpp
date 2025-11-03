@@ -29,8 +29,9 @@ handler &Router::Find(RequestMethod method, const std::string &uri) {
   static handler deafult_handler = [](const network::Socket &client,
                                       const network::packet::HttpRequest &) {
     std::unordered_map<std::string, std::string> headers;
-    network::packet::HttpRsponse response(200, "OK", "<h1>Hello ccHttp</h1>",
-                                          headers);
+    network::packet::HttpRsponse response(
+        404, "404 Not Found", "<center><h1>404 Not Found</h1></center>",
+        headers);
     client.Send(response.ToString());
   };
 
